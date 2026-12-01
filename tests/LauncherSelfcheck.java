@@ -263,6 +263,18 @@ public final class LauncherSelfcheck {
         java.util.Map<String, String> fine = Probe.parse("stock.status=ok\nstock.vendor=13b5\n");
         check(Renderers.judge(null, dxvk, fine).verified, "a passing check makes DXVK verified");
 
+        /* A service the system would not start loaded no driver: not final, checked again in the foreground. */
+        check(!Probe.settled(Probe.parse("stock.status=error\nstock.error=Not allowed to start service Intent { cmp=org.example/port.launcher.Probe }: app is in background uid 10123\nturnip.status=skipped\n")),
+            "a refused start of the check is not kept as its result");
+        check(!Probe.settled(Probe.parse("stock.status=error\nstock.error=Unable to start service Intent { }\n")),
+            "a failed start of the check is not kept as its result");
+        check(Probe.settled(Probe.parse("stock.status=error\nstock.error=no Vulkan GPU\nturnip.status=skipped\n")),
+            "a driver's own error stays the result");
+        check(Probe.settled(Probe.parse("stock.status=crash\nturnip.status=skipped\n")), "a driver crash stays the result");
+        check(Probe.settled(mali) && Probe.settled(fine), "reports of a driver that answered stay the result");
+        check(!Probe.driverStage("start"), "a service that never came up is not taken for a crashed driver");
+        check(Probe.driverStage("stock") && Probe.driverStage("turnip"), "a timeout while a driver loads is a crash of that driver");
+
         java.util.List<Renderers.Status> pending = java.util.Arrays.asList(new Renderers.Status(gles, true, true, null),
             new Renderers.Status(dxvk, true, false, "not checked"));
         check("gles".equals(Renderers.effective("gles", pending, "dxvk", false)), "an unchecked mode is never chosen automatically");

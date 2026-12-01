@@ -21,6 +21,9 @@ import java.util.Map;
  *  process, which unloads the drivers again. Before each driver it notes the stage, so a report still
  *  missing after TIMEOUT_MS names the driver that crashed, and that check is not repeated. The
  *  player's own Turnip driver (TurnipDriver) is checked in place of the port's, and is part of the key.
+ *  A check whose service could not start (the system refuses to start it while the app is in the
+ *  background, or it never came up) loaded no driver: nothing is kept for it, and the launcher starts
+ *  it again the next time it is in the foreground.
  *
  *  Report lines: stock.status=ok|missing|error|crash|skipped, stock.device,
  *  stock.vendor (hex), stock.api, stock.driver, stock.driverId (VkDriverId), stock.missing (tokens of vulkan_requirements.h),
@@ -103,11 +106,23 @@ public final class Probe extends Service {
         File dir = State.folder(context);
         String key = key(context);
         String text = read(new File(dir, REPORT));
-        if (text != null && text.startsWith(key + "\n")) return parse(text.substring(key.length() + 1));
+        if (text != null && text.startsWith(key + "\n")) {
+            Map<String, String> values = parse(text.substring(key.length() + 1));
+            if (settled(values)) return values;
+            /* An earlier launcher kept a refused start as the result: it is dropped and checked again. */
+            new File(dir, REPORT).delete();
+            return null;
+        }
         File stage = new File(dir, STAGE);
         String running = read(stage);
         if (running == null || !running.startsWith(key + "\n") || age(stage) <= TIMEOUT_MS) return null;
         String driver = running.substring(key.length() + 1).trim();
+        if (!driverStage(driver)) {
+            /* The service never reached a driver: no result, the next start in the foreground tries again. */
+            stage.delete();
+            android.util.Log.w("Launcher", "Vulkan check: the service did not come up; it runs again later");
+            return null;
+        }
         String partial = read(new File(dir, PARTIAL));
         String done = partial != null && partial.startsWith(key + "\n") ? partial.substring(key.length() + 1) : "";
         String crashed = done + ("turnip".equals(driver) ? "turnip.status=crash\n"
@@ -117,6 +132,18 @@ public final class Probe extends Service {
         new File(dir, PARTIAL).delete();
         android.util.Log.w("Launcher", "Vulkan check: the " + driver + " stage did not finish");
         return parse(crashed);
+    }
+
+    /** Whether a stage noted in STAGE is one where a driver was being loaded (a timeout there is a
+     *  crash of that driver, kept as the result) rather than the service's start. */
+    static boolean driverStage(String stage) { return "stock".equals(stage) || "turnip".equals(stage); }
+
+    /** Whether a kept report is final for its build: everything but a service that could not start,
+     *  which an earlier launcher recorded as a stock error with the system's refusal. */
+    static boolean settled(Map<String, String> report) {
+        if (!"error".equals(report.get("stock.status"))) return true;
+        String error = report.getOrDefault("stock.error", "");
+        return !(error.startsWith("Not allowed to start service") || error.startsWith("Unable to start service"));
     }
 
     /** Whether a check of this build runs now (or was just started). */
@@ -132,7 +159,8 @@ public final class Probe extends Service {
         return text != null && text.startsWith(key(context) + "\n");
     }
 
-    /** Starts the check unless this build and system have a report or a check runs now. */
+    /** Starts the check unless this build and system have a report or a check runs now. A start the
+     *  system refuses (the app is in the background) leaves no report, so a later call tries again. */
     static void start(Context context, Spec spec) {
         if (!needed(spec) || !carried(context) || report(context) != null || running(context)) return;
         /* Noted before the service starts: a service that never comes up times out as a crash too. */
@@ -140,9 +168,7 @@ public final class Probe extends Service {
         try {
             context.startService(new Intent(context, Probe.class));
         } catch (RuntimeException e) {
-            android.util.Log.w("Launcher", "Vulkan check: " + e);
-            write(new File(State.folder(context), REPORT), key(context) + "\nstock.status=error\nstock.error=" + line(e.getMessage())
-                + "\nturnip.status=skipped\n");
+            android.util.Log.w("Launcher", "Vulkan check not started, tried again in the foreground: " + e);
             new File(State.folder(context), STAGE).delete();
         }
     }
