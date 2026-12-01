@@ -137,8 +137,7 @@ public final class LauncherActivity extends Activity {
             gpu = found;
             if (!launchWhenReady()) refresh(Texts.PLAY, Texts.RENDERER, Texts.TEXTURES);
         }, null);
-        Probe.start(this, spec);
-        if (Probe.running(this)) handler.postDelayed(probeWatch, PROBE_POLL_MS);
+        checkDrivers();
         if (Updates.due(this)) checkUpdates(false);
     }
 
@@ -253,6 +252,22 @@ public final class LauncherActivity extends Activity {
         textureScan = null;
         refresh();
         if (Work.current != null) { handler.removeCallbacks(watcher); handler.post(watcher); }
+        checkDrivers();
+    }
+
+    @Override public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus && ui != null) checkDrivers();
+    }
+
+    /** Starts the driver check unless it has a report or runs; a start the system refused while the
+     *  launcher was in the background is tried again here, once the launcher is in the foreground. */
+    private void checkDrivers() {
+        Probe.start(this, spec);
+        if (Probe.running(this)) {
+            handler.removeCallbacks(probeWatch);
+            handler.postDelayed(probeWatch, PROBE_POLL_MS);
+        }
     }
 
     @Override protected void onPause() {
@@ -1385,11 +1400,7 @@ public final class LauncherActivity extends Activity {
     }
 
     private void driverChanged() {
-        Probe.start(this, spec);
-        if (Probe.running(this)) {
-            handler.removeCallbacks(probeWatch);
-            handler.postDelayed(probeWatch, PROBE_POLL_MS);
-        }
+        checkDrivers();
         refresh(Texts.RENDERER, Texts.TEXTURES, Texts.PLAY);
     }
 
