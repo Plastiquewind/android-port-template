@@ -1,0 +1,154 @@
+{
+  "schema": 1,
+  "app": {
+    "label": "My Game",
+    "title": "My Game",
+    "logTag": "MyGame",
+    "storage": "MyGame",
+    "github": "",
+    "languages": [
+      "en"
+    ],
+    "allFilesAccess": true,
+    "autoLaunch": false,
+    "processes": {
+      "launcher": ":launcher"
+    },
+    "licenses": [
+      {
+        "path": "THIRD_PARTY_NOTICES.md",
+        "title": "Third-party components"
+      },
+      {
+        "path": "GPL-3.0.txt",
+        "title": "GNU GPL 3.0: this port"
+      },
+      "native-licenses/"
+    ]
+  },
+  "theme": {
+    "background": [
+      "#151B24",
+      "#0A0E13",
+      "#040507"
+    ],
+    "accent": "#A9C1DD",
+    "accentDark": "#4E6A8A",
+    "primaryFill": "#1A2533",
+    "playGlow": "#8FB2D9",
+    "playParticles": "#E4EEF8",
+    "text": "#EDF1F5",
+    "playEffect": "pulse"
+  },
+  "distributions": [
+    {
+      "id": "game",
+      "title": "My Game",
+      "activity": "com.example.port.GameActivity",
+      "renderers": [
+        "dxvk-turnip",
+        "dxvk",
+        "gles"
+      ],
+      "parts": [
+        {
+          "id": "game",
+          "title": "Game data",
+          "folder": "{storage}/game",
+          "fixed": false,
+          "marker": "TODO/MyGame.exe",
+          "required": [
+            "TODO/MyGame.exe"
+          ],
+          "mount": true
+        }
+      ]
+    }
+  ],
+  "renderers": {
+    "default": "dxvk-turnip",
+    "modes": [
+      {
+        "id": "dxvk-turnip",
+        "kind": "turnip",
+        "title": "DXVK (Turnip)",
+        "vulkan": "1.3",
+        "minSdk": 30,
+        "adreno": [
+          600,
+          799
+        ],
+        "driver": "libport_turnip.so",
+        "libraries": [
+          "libdxvk_d3d9.so",
+          "libc++_shared.so",
+          "libadrenotools.so",
+          "libport_turnip.so",
+          "libhook_impl.so",
+          "libmain_hook.so",
+          "libfile_redirect_hook.so",
+          "libgsl_alloc_hook.so"
+        ],
+        "description": {
+          "en": "DXVK on the Mesa Turnip driver shipped with the port: Vulkan 1.3 on Adreno 6xx/7xx even where the system driver is older."
+        }
+      },
+      {
+        "id": "dxvk",
+        "kind": "vulkan",
+        "title": "DXVK (Vulkan)",
+        "vulkan": "1.3",
+        "minSdk": 30,
+        "libraries": [
+          "libdxvk_d3d9.so",
+          "libc++_shared.so"
+        ],
+        "description": {
+          "en": "DXVK on the GPU's system Vulkan driver. Needs Vulkan 1.3 and DXT (BC) textures in the driver."
+        }
+      },
+      {
+        "id": "gles",
+        "kind": "gles",
+        "title": "OpenGL ES",
+        "description": {
+          "en": "The port's Direct3D 9 on OpenGL ES 3.2: runs on every device."
+        }
+      }
+    ]
+  },
+  "options": [
+    {
+      "key": "fps_counter",
+      "page": "display",
+      "type": "choice",
+      "default": "1",
+      "title": {
+        "en": "FPS counter in the top left corner of the game (every renderer)"
+      },
+      "choices": [
+        {
+          "value": "0",
+          "title": {
+            "en": "Off"
+          }
+        },
+        {
+          "value": "1",
+          "title": {
+            "en": "Frame rate and frame times"
+          }
+        },
+        {
+          "value": "2",
+          "title": {
+            "en": "Frame rate, frame times and the system: CPU and its clocks, the game's load, GPU and driver, memory, thermal state, battery, screen"
+          }
+        }
+      ]
+    }
+  ],
+  "hints": {
+    "gameFiles": "TODO: which folder of the installed PC game to choose."
+  }
+}

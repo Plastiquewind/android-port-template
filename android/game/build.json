@@ -1,0 +1,18 @@
+{
+  "comment": [
+    "What the shared build tools (ext/android-port-build, tools/port.py) need to know about this port.",
+    "library / apk: lib<library>.so in build/android/, <apk> in build/apk/. The app loads lib<library>.so (GameActivity).",
+    "edition: the tag the lifter's call-protocol summary and x87 plan carry.",
+    "wraps: lifted bodies the game layer wraps ({\"sub_XXXXXXXX\": \"what and why\"}); same_unit_wraps: those whose callers may share a unit.",
+    "optnone_lines / optnone_default: bodies longer than this many lines compile without optimisation.",
+    "x87_slot_modules: lifted modules whose x87 stack goes into C locals (leave empty until proven)."
+  ],
+  "library": "game",
+  "apk": "game.apk",
+  "edition": "game",
+  "optnone_lines": {},
+  "optnone_default": 12000,
+  "x87_slot_modules": [],
+  "wraps": {},
+  "same_unit_wraps": []
+}

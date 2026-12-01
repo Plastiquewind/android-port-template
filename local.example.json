@@ -1,0 +1,8 @@
+{
+  "_comment": "Copy to local.json (gitignored) and set only what the tools cannot find themselves. Environment variables of the same meaning win: ANDROID_SDK_ROOT, JAVA_HOME, NINJA, PORT_KEYSTORE, PORT_KEY_ALIAS; the keystore password comes from PORT_KEYSTORE_PASSWORD or keystore_password_file.",
+  "android_sdk": "C:/Users/me/AppData/Local/Android/Sdk",
+  "java_home": "C:/Program Files/Java/jdk-17",
+  "keystore": "keys/release.jks",
+  "key_alias": "release",
+  "keystore_password_file": "keys/release.password"
+}
