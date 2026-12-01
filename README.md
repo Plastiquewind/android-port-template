@@ -16,6 +16,15 @@ This repository holds the game-specific skeleton. Everything shared lives in six
 | `ext/android-port-app` | [android-port-app](https://github.com/Plastiquewind/android-port-app) | Shared Java for the game's activity |
 | `ext/android-port-build` | [android-port-build](https://github.com/Plastiquewind/android-port-build) | The build, packaging and device tools |
 
+[android-port-devkit](https://github.com/Plastiquewind/android-port-devkit) holds the architecture and the pitfalls
+shared by every port, and a Claude Code plugin with skills for the whole workflow (starting a port, analysis and
+lift, the device loop, crash triage, re-lifting, Win32 shims, profiling, releases):
+
+```
+/plugin marketplace add Plastiquewind/android-port-devkit
+/plugin install android-port-devkit@android-port-devkit
+```
+
 The [Batman: Arkham City Android port](https://github.com/Plastiquewind/BatmanArkhamCityRecomp) is a complete port
 built this way: look there for a full game activity, touch controls, a lift driver, Steam emulation and a game
 layer with hooks.
