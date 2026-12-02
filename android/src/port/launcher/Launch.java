@@ -120,6 +120,7 @@ public final class Launch {
         for (Spec.Part p : distribution.parts) {
             File folder = Install.folder(activity, spec, distribution, p);
             set("PORT_PART_" + p.id.toUpperCase(Locale.ROOT), folder.getAbsolutePath());
+            Install.hideMedia(folder);
             String mount = Install.mount(activity, distribution, p);
             if (!mount.isEmpty()) {
                 String id = p.id.toUpperCase(Locale.ROOT);

@@ -1724,11 +1724,18 @@ public final class LauncherActivity extends Activity {
         if (info == null) return;
         LinearLayout card = ui.card(update);
         attach(card, notice(Texts.UPDATE_AVAILABLE));
+        updateOffer(card, info, Texts.UPDATE_AVAILABLE);
+    }
+
+    /** A found update: its version, a signer warning and Download, What's new and Skip. Shown on the
+     *  first page, where an automatic check's result is seen, and in About under "Check for updates",
+     *  so a check started there answers there. */
+    private void updateOffer(LinearLayout card, Updates.Info info, int section) {
         card.addView(ui.label(Texts.fmt(this, Texts.UPDATE_AVAILABLE, info.versionName, Updates.installedName(this)), 16, ui.accent));
         if (!Updates.sameSigner(this, info)) card.addView(ui.label(Texts.t(this, Texts.UPDATE_SIGNER), 13, ui.error));
         List<TextView> buttons = new ArrayList<>();
         if (!info.apkUrl.isEmpty()) buttons.add(ui.button(Texts.t(this, Texts.DOWNLOAD) + (info.size > 0 ? " · " + Texts.size(this, info.size) : ""),
-            Ui.SECONDARY, () -> open(info.apkUrl, Texts.UPDATE_AVAILABLE)));
+            Ui.SECONDARY, () -> open(info.apkUrl, section)));
         if (!info.notes.isEmpty()) buttons.add(ui.button(Texts.t(this, Texts.WHATS_NEW), Ui.SECONDARY, () -> showNotes(info)));
         buttons.add(ui.button(Texts.t(this, Texts.SKIP_VERSION), Ui.QUIET, () -> { Updates.skip(this, info.versionCode); refresh(Texts.ABOUT, Texts.UPDATE_AVAILABLE); }));
         card.addView(ui.buttons(buttons.toArray(new TextView[0])));
@@ -1778,6 +1785,8 @@ public final class LauncherActivity extends Activity {
             TextView check = ui.button(Texts.t(this, checking ? Texts.CHECKING : Texts.CHECK_UPDATES), Ui.SECONDARY, () -> checkUpdates(true));
             Ui.enable(check, !checking);
             card.addView(ui.buttons(check));
+            Updates.Info info = checking ? null : Updates.available(this);
+            if (info != null) updateOffer(card, info, Texts.ABOUT);
             card.addView(ui.toggle(Texts.t(this, Texts.UPDATE_AUTO), null, Updates.automatic(this),
                 on -> State.put(this, State.CHOICES, "updates.auto", on ? "1" : "0")));
         }
