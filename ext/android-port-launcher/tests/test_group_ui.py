@@ -21,7 +21,8 @@ def check(root, folder):
         "private LinearLayout notice(", "private String textureState(", "private TextView recoveryButton(",
         "private void rescanTextures(", "private LinearLayout group(", "private void refresh(int... sections)",
         "private Boolean dxtSupport(", "private void note(int section,", "private void note(String text,", "private boolean needsGpu(",
-        "private String effectiveRenderer(", "private boolean launchWhenReady(", "@Override public void onUserInteraction("))
+        "private String effectiveRenderer(", "private boolean launchWhenReady(", "@Override public void onUserInteraction(",
+        "private void updateOffer("))
     program = r'''
 import java.util.*;
 import java.io.File;
@@ -51,7 +52,7 @@ class TextView extends View {
     void setAccessibilityLiveRegion(int v){}
 }
 class Ui {
-    static final int WARNING=3,SECONDARY=1; final int good=2,muted=4,accent=5,error=6;
+    static final int WARNING=3,SECONDARY=1,QUIET=8; final int good=2,muted=4,accent=5,error=6;
     TextView button(String title,int kind,Runnable run){TextView t=label(title,15,text);t.click=run;t.tag=title;return t;}
     LinearLayout buttons(TextView... list){LinearLayout c=new LinearLayout();for(TextView v:list)c.addView(v);return c;}
     final int text=7;
@@ -68,11 +69,19 @@ class Texts {
     static final int GAME_FILES=5,PLAY=0,RENDERER=59,SPACE=74,ABOUT=80,TEXTURES=98,
         TEX_DXT_YES=162,TEX_DXT_NO=163,TEX_DXT_UNKNOWN=164,PERM_FILES=40,UPDATE_AVAILABLE=90,OPTIONS=72,
         TEX_ORIGINALS=165,TEX_STATUS=166,TEX_CHECK_FAILED=167,COPY_DIAGNOSTICS=168,DIAGNOSTICS_COPIED=169,
-        E_CLIPBOARD=170,RETRY_CHECK=171,OTHER_ARCHIVE=172,FOLDER=6,CHECKING=88;
+        E_CLIPBOARD=170,RETRY_CHECK=171,OTHER_ARCHIVE=172,FOLDER=6,CHECKING=88,
+        UPDATE_SIGNER=173,DOWNLOAD=174,WHATS_NEW=175,SKIP_VERSION=176;
+    static String size(Object c,long bytes){return bytes+" B";}
     static String t(Object context,int id){return Integer.toString(id);}
     static String fmt(Object c,int id,Object... args){return t(c,id)+":"+Arrays.toString(args);}
 }
 class Gpu {boolean probed=true,s3tc;}
+class Updates {
+    static class Info {String versionName="2.0",apkUrl="https://example.invalid/game.apk",notes="notes";long size=10,versionCode=20099;}
+    static boolean signer=true;static long skipped;
+    static String installedName(Object c){return "1.0";}static boolean sameSigner(Object c,Info i){return signer;}
+    static void skip(Object c,long code){skipped=code;}
+}
 class TextureBackend {static final int ASTC=2;static class Scan {int converted;String failure;}}
 class State {static final String CHOICES="choices";static int writes;static final Properties values=new Properties();interface Change{void apply(Properties p);}static boolean update(Object c,String f,Change change){++writes;change.apply(values);return true;}}
 class Pickers {static final int FOLDER=1,ZIP=2;}
@@ -119,6 +128,7 @@ public class GroupUiCheck extends Activity {
         if(deferBackground)pendingWrites.add(task);else task.run();
     }
     void pick(int kind,int request,File root){picked=kind;}
+    int openedSection;Updates.Info notesShown;void open(String url,int section){openedSection=section;}void showNotes(Updates.Info i){notesShown=i;}
     void scanCleanup(){++cleanupScans;}void checkUpdates(boolean manual){++updateChecks;}void copyDiagnostics(){++copies;}
     String installationConflict(){return null;}
     void record(int id){++refreshes;rendered.add(id);}
@@ -208,7 +218,17 @@ public class GroupUiCheck extends Activity {
         startup.autoLaunchPending=true;startup.autoResult=true;
         assert startup.launchWhenReady()&&startup.autoCalls==2;
         startup.launchWhenReady();assert startup.autoCalls==2 : "startup launch is consumed once";
-        System.out.println("PASS group UI and startup: folding, message/progress placement, DXT badges, no synchronous GPU wait, input cancels delayed autostart");
+        GroupUiCheck offers=new GroupUiCheck();LinearLayout offerCard=offers.ui.card(offers.about);Updates.Info info=new Updates.Info();
+        offers.updateOffer(offerCard,info,Texts.ABOUT);
+        assert ((TextView)offerCard.getChildAt(0)).text.startsWith("90:[2.0, 1.0]") : "the offer names both versions";
+        LinearLayout offerButtons=(LinearLayout)offerCard.getChildAt(1);assert offerButtons.getChildCount()==3;
+        ((TextView)offerButtons.getChildAt(0)).click.run();assert offers.openedSection==Texts.ABOUT : "a download failure is noted where the offer is";
+        ((TextView)offerButtons.getChildAt(1)).click.run();assert offers.notesShown==info;
+        ((TextView)offerButtons.getChildAt(2)).click.run();
+        assert Updates.skipped==20099&&offers.rendered.contains(Texts.ABOUT)&&offers.rendered.contains(Texts.UPDATE_AVAILABLE) : "skipping clears both offers";
+        Updates.signer=false;LinearLayout warned=offers.ui.card(offers.update);offers.updateOffer(warned,info,Texts.UPDATE_AVAILABLE);
+        assert ((TextView)warned.getChildAt(1)).text.equals("173") : "another signer is warned about";Updates.signer=true;
+        System.out.println("PASS group UI and startup: folding, message/progress placement, DXT badges, no synchronous GPU wait, input cancels delayed autostart, update offers");
     }
 }
 '''

@@ -45,13 +45,49 @@ public class Build {
     public static String[] SUPPORTED_ABIS={"arm64-v8a"};
     public static class VERSION {public static int SDK_INT=37;public static String RELEASE="17";}
 }''',
+            "android/view/InputDevice.java": '''package android.view;
+public class InputDevice {
+    public static final int SOURCE_KEYBOARD=0x101,SOURCE_DPAD=0x201,SOURCE_GAMEPAD=0x401,SOURCE_TOUCHSCREEN=0x1002,
+        SOURCE_MOUSE=0x2002,SOURCE_STYLUS=0x4002,SOURCE_TOUCHPAD=0x100008,SOURCE_JOYSTICK=0x1000010;
+    public static InputDevice[] devices=new InputDevice[0];
+    public static boolean broken;
+    final String name;final int sources,vendor,product;final boolean virtual;
+    public InputDevice(String name,int sources,int vendor,int product,boolean virtual){
+        this.name=name;this.sources=sources;this.vendor=vendor;this.product=product;this.virtual=virtual;
+    }
+    public static int[] getDeviceIds(){
+        if(broken)throw new IllegalStateException();
+        int[] ids=new int[devices.length];for(int i=0;i<ids.length;++i)ids[i]=i;return ids;
+    }
+    public static InputDevice getDevice(int id){return devices[id];}
+    public String getName(){return name;}
+    public int getSources(){return sources;}
+    public int getVendorId(){return vendor;}
+    public int getProductId(){return product;}
+    public boolean isVirtual(){return virtual;}
+}''',
             "port/launcher/DiagnosticsCheck.java": '''package port.launcher;
+import android.view.InputDevice;
 public class DiagnosticsCheck {
     public static void main(String[] args){
         android.content.Context c=new android.content.Context();
         String report=Diagnostics.report(c,"Edition","GPU","Vulkan","ASTC","disk full");
-        for(String part:new String[]{"org.example.game","1.2 (4294967303)","Edition","API 37","arm64-v8a","GPU","Vulkan","ASTC","disk full"})
+        for(String part:new String[]{"org.example.game","1.2 (4294967303)","Edition","API 37","arm64-v8a","GPU","Vulkan","ASTC","disk full",
+                                     "Input devices: none"})
             assert report.contains(part):part;
+        InputDevice.devices=new InputDevice[]{
+            new InputDevice("Virtual",InputDevice.SOURCE_KEYBOARD,0,0,true),
+            new InputDevice("touch_panel",InputDevice.SOURCE_TOUCHSCREEN,0,0,false),
+            new InputDevice("vendor-helper",InputDevice.SOURCE_JOYSTICK|InputDevice.SOURCE_KEYBOARD,0x2717,0x1a,false),
+            new InputDevice("Pad",InputDevice.SOURCE_GAMEPAD|InputDevice.SOURCE_JOYSTICK|InputDevice.SOURCE_DPAD,0x45e,0x2e0,false)};
+        report=Diagnostics.report(c,"","","","",null);
+        assert !report.contains("Virtual"):report;
+        assert report.contains("\\n  touch_panel (0000:0000): touchscreen"):report;
+        assert report.contains("\\n  vendor-helper (2717:001a): joystick, keyboard"):report;
+        assert report.contains("\\n  Pad (045e:02e0): gamepad, joystick, dpad"):report;
+        InputDevice.broken=true;
+        assert Diagnostics.report(c,"","","","",null).contains("Input devices: unavailable");
+        InputDevice.broken=false;InputDevice.devices=new InputDevice[0];
         android.os.Build.VERSION.SDK_INT=26;
         assert Diagnostics.report(c,"","","","",null).contains("1.2 (7)");
         c.manager.missing=true;
@@ -61,7 +97,7 @@ public class DiagnosticsCheck {
         c.clipboard=new android.content.ClipboardManager();
         assert Diagnostics.copy(c,report)&&c.clipboard.clip.text.equals(report);
         c.clipboard.denied=true;assert !Diagnostics.copy(c,report);
-        System.out.println("PASS diagnostics: fields, API versions, missing metadata, clipboard success/unavailable/denied");
+        System.out.println("PASS diagnostics: fields, API versions, missing metadata, input devices, clipboard success/unavailable/denied");
     }
 }''',
         }

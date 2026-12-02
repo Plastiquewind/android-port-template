@@ -379,7 +379,25 @@ final class Install {
         File staged = new File(target.getPath() + PART);
         if (staged.exists()) delete(staged);
         if (!staged.mkdirs()) throw new Failure(Failure.READ_ONLY, staged.getParent());
+        hideMedia(staged);
         return staged;
+    }
+
+    static final String NO_MEDIA = ".nomedia";
+
+    /** Keeps the game's own pictures (splash screens, textures shipped as images) out of the
+     *  device's gallery: the media scanner skips a folder that holds a ".nomedia" file. Written
+     *  before the files arrive, and again at every start for folders installed earlier. A folder
+     *  that cannot take it (read-only, an archive) is left as it is. */
+    static void hideMedia(File folder) {
+        if (folder == null || !folder.isDirectory()) return;
+        File marker = new File(folder, NO_MEDIA);
+        if (marker.exists()) return;
+        try {
+            marker.createNewFile();
+        } catch (IOException | RuntimeException e) {
+            /* Not worth failing an install or a start over. */
+        }
     }
 
     /** Unpacks parts of one archive, checking every file's CRC-32; the job owns the archive. */

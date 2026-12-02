@@ -100,7 +100,9 @@ Avoid tags like `v0.22-dev`: by this formula 0.22 sorts above 0.3.
   install failure.
 - **State:** `files/launcher/update.properties` (atomic write under a file lock), which the game process reads too.
 - **Interface:** a card "Version X is available (Y installed)", **Download · size** (the browser downloads the APK
-  by its direct link), **What's new**, **Skip this version**; About has the GitHub and Releases links.
+  by its direct link), **What's new**, **Skip this version**, at the top of the first page and again in About under
+  **Check for updates**, so a check started there shows its result there; About also has the GitHub and Releases
+  links.
 
 Installing from inside the launcher (`PackageInstaller`) is not implemented.
 

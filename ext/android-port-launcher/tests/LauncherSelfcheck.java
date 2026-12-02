@@ -313,6 +313,15 @@ public final class LauncherSelfcheck {
         check(!new File(gameTarget, "old.txt").exists() && !new File(work, "game.old").exists() && !new File(work, "game.part").exists(),
             "the previous folder is replaced and nothing is left aside");
         check(new File(imageTarget, "Game.exe").isFile(), "the second part is unpacked too");
+        check(new File(gameTarget, Install.NO_MEDIA).isFile() && new File(imageTarget, Install.NO_MEDIA).isFile(),
+            "unpacked folders are kept out of the gallery");
+        File installedEarlier = new File(work, "earlier");
+        installedEarlier.mkdirs();
+        Install.hideMedia(installedEarlier);
+        Install.hideMedia(installedEarlier);
+        Install.hideMedia(new File(work, "absent"));
+        check(new File(installedEarlier, Install.NO_MEDIA).isFile() && !new File(work, "absent").exists(),
+            "a folder installed earlier gets the marker; a missing one is not created");
         check(job.done == job.total && job.total > 0, "progress reaches the total");
 
         Zip again = new Zip(new FileInputStream(file).getChannel());

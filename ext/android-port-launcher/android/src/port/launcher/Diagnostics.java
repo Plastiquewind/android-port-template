@@ -6,6 +6,7 @@ import android.content.Context;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.os.Build;
+import android.view.InputDevice;
 
 /** A report the player can copy, without device identifiers or a list of personal folders. */
 final class Diagnostics {
@@ -18,7 +19,34 @@ final class Diagnostics {
         return "Package: " + context.getPackageName() + "\nVersion: " + version + "\nGame: " + edition
             + "\nAndroid: " + Build.VERSION.RELEASE + " (API " + Build.VERSION.SDK_INT + ")"
             + "\nABI: " + String.join(", ", Build.SUPPORTED_ABIS) + "\nGPU: " + gpu + "\nRenderer: " + renderer
-            + "\nTextures: " + textures + "\nLast error: " + (error == null || error.isEmpty() ? "none" : error);
+            + "\nTextures: " + textures + "\nLast error: " + (error == null || error.isEmpty() ? "none" : error)
+            + "\nInput devices:" + inputDevices();
+    }
+
+    /** Every physical input device with what it reports to be. A built-in device that claims a gamepad or
+     *  joystick source makes a game think a controller is connected, so the report shows them all. */
+    static String inputDevices() {
+        StringBuilder text = new StringBuilder();
+        try {
+            for (int id : InputDevice.getDeviceIds()) {
+                InputDevice device = InputDevice.getDevice(id);
+                if (device == null || device.isVirtual()) continue;
+                text.append("\n  ").append(device.getName()).append(" (")
+                    .append(String.format(java.util.Locale.ROOT, "%04x:%04x", device.getVendorId(), device.getProductId()))
+                    .append(")").append(sourceNames(device.getSources()));
+            }
+        } catch (RuntimeException unavailable) { return " unavailable"; }
+        return text.length() == 0 ? " none" : text.toString();
+    }
+
+    static String sourceNames(int sources) {
+        StringBuilder names = new StringBuilder();
+        int[] masks = {InputDevice.SOURCE_GAMEPAD, InputDevice.SOURCE_JOYSTICK, InputDevice.SOURCE_DPAD, InputDevice.SOURCE_KEYBOARD,
+            InputDevice.SOURCE_MOUSE, InputDevice.SOURCE_TOUCHSCREEN, InputDevice.SOURCE_TOUCHPAD, InputDevice.SOURCE_STYLUS};
+        String[] labels = {"gamepad", "joystick", "dpad", "keyboard", "mouse", "touchscreen", "touchpad", "stylus"};
+        for (int i = 0; i < masks.length; ++i)
+            if ((sources & masks[i]) == masks[i]) names.append(names.length() == 0 ? ": " : ", ").append(labels[i]);
+        return names.toString();
     }
 
     static boolean copy(Context context, String report) {

@@ -144,6 +144,8 @@ The launcher treats a game as running ("Return to game", auto-launch returns to 
   `PORT_LANGUAGE`, `PORT_RENDERER`, `PORT_SKIP_INTRO`, `PORT_PART_<ID>`, `PORT_OPTION_<KEY>`, `PORT_TURNIP_DRIVER`
   (the player's own Turnip library, a full path; empty for the bundled one), `PORT_UPDATE_VERSION`/`PAGE`, and for
   a part played from a stored ZIP `PORT_MOUNT_<ID>` (the index) and `PORT_MOUNT_FD_<ID>` (an open descriptor).
+  Every part folder gets an empty `.nomedia` file (when it is unpacked, and at each start for folders installed
+  earlier), so the game's own images do not show up in the device's gallery.
 - `native/zipmount.c`/`.h`: a read-only layer over a stored ZIP: `zm_from_env("game")`, `zm_find` (case-insensitive,
   `\` or `/`), `zm_pread`, `zm_map`, `zm_list`, `zm_sidecar_path`. A host's file layer consults it before plain
   paths (in [android-win32-d3d9-host](https://github.com/Plastiquewind/android-win32-d3d9-host): `files.c`).
