@@ -1804,8 +1804,11 @@ public final class LauncherActivity extends Activity {
         String gpuText = gpu == null ? "not checked" : gpu.renderer + " (" + gpu.vendor + ")"
             + "; GLES DXT=" + (gpu.probed ? Boolean.toString(gpu.s3tc) : "unknown") + "; Vulkan=" + Gpu.version(gpu.vulkan);
         String mode = effectiveRenderer(selected);
+        boolean current = textureScan != null && textureSourceKey().equals(textureSource);
+        String textureText = Diagnostics.textures(!spec.textureBackend.isEmpty(), gpu != null,
+            !initializing && Install.ready(this, spec, selected), textureScanning, current ? textureScan : null);
         String report = Diagnostics.report(this, Texts.of(this, selected.title), gpuText,
-            mode == null ? "not checked" : mode, textureState(), lastError);
+            mode == null ? "not checked" : mode, textureText, lastError);
         boolean copied = Diagnostics.copy(this, report);
         note(Texts.ABOUT, Texts.t(this, copied ? Texts.DIAGNOSTICS_COPIED : Texts.E_CLIPBOARD), !copied);
     }
