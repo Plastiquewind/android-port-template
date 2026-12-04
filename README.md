@@ -39,13 +39,17 @@ layer with hooks.
 | `config/modules.json` | The modules to lift (empty until you add them) |
 | `tools/check_toolchain.py` | Builds the APK with no game lifted yet |
 | `.github/workflows/update-manifest.yml` | Builds `update.json` for the launcher's update checks on every release |
+| `.github/ISSUE_TEMPLATE/` | Bug and feature forms that ask for English, the device, version and renderer, and a search of existing issues first |
+| `.github/workflows/issue-language.yml` | Asks for English on issues in other languages and closes them after 7 days (`.github/scripts/issue_language.mjs`) |
+| `.github/workflows/issue-duplicates.yml` | Points new issues at earlier reports of the same thing with a comment and a `possible duplicate` label; never closes. Uses GitHub Models with the workflow's own token (`.github/scripts/issue_duplicates.mjs`) |
 
 ## Starting a port
 
 1. **Create the repository** from this template ("Use this template" on GitHub) and clone it.
 2. **Name it.** Replace `com.example.port` (the manifest, the Java folder `android/app/src/com/example/port`,
    `port_game.h`'s `PORT_JAVA_PACKAGE` and `PORT_JNI`, `port.json`'s `activity`), the library and APK names
-   (`build.json`, `PortConfig.LIBRARY`), and the TODOs of `port_game.h`, `PortConfig.java` and `port.json`.
+   (`build.json`, `PortConfig.LIBRARY`), the TODOs of `port_game.h`, `PortConfig.java` and `port.json`,
+   and `OWNER/NAME` in `.github/ISSUE_TEMPLATE/config.yml` (the issue forms' search link).
    `PortCrypto`'s key alias and magic values become part of what the game stores: fix them before the first
    release and never change them afterwards.
 3. **Set up this machine:** Windows x64, Python 3.11+ (`pip install pefile capstone unicorn pyelftools`), the

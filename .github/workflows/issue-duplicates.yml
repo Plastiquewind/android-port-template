@@ -1,0 +1,33 @@
+# Points a new issue at earlier issues that look like the same report (label "possible duplicate" and a comment).
+# Never closes anything. Owners and collaborators are never checked. The comparison is done by a GitHub Models
+# model with the workflow's own token, so no secret is needed. The logic is in .github/scripts/issue_duplicates.mjs.
+name: Issue duplicates
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  issues: write
+  models: read
+
+concurrency:
+  group: issue-duplicates-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  duplicates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/scripts
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Check
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node .github/scripts/issue_duplicates.mjs check

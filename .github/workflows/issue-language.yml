@@ -1,0 +1,39 @@
+# Asks for English on new or edited issues written in another language (label "needs English" and a comment),
+# takes the label off once the issue reads as English, and closes issues still labelled 7 days after the
+# request. Owners and collaborators are never checked. The logic is in .github/scripts/issue_language.mjs.
+name: Issue language
+
+on:
+  issues:
+    types: [opened, edited, reopened]
+  schedule:
+    - cron: "41 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+concurrency:
+  group: issue-language-${{ github.event.issue.number || 'sweep' }}
+  cancel-in-progress: false
+
+jobs:
+  language:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/scripts
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install the language detector
+        run: npm install --no-save --no-package-lock --prefix "$RUNNER_TEMP/franc" franc-min@6.2.0
+
+      - name: Check or sweep
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          FRANC_MODULE: ${{ runner.temp }}/franc/node_modules/franc-min/index.js
+        run: node .github/scripts/issue_language.mjs ${{ github.event_name == 'issues' && 'check' || 'sweep' }}
