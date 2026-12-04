@@ -97,11 +97,22 @@ public class DiagnosticsCheck {
         c.clipboard=new android.content.ClipboardManager();
         assert Diagnostics.copy(c,report)&&c.clipboard.clip.text.equals(report);
         c.clipboard.denied=true;assert !Diagnostics.copy(c,report);
-        System.out.println("PASS diagnostics: fields, API versions, missing metadata, input devices, clipboard success/unavailable/denied");
+        assert Diagnostics.textures(false,true,true,false,null).equals("not used by this port");
+        assert Diagnostics.textures(true,false,true,false,null).contains("GPU");
+        assert Diagnostics.textures(true,true,false,false,null).contains("game files");
+        assert Diagnostics.textures(true,true,true,true,null).equals("checking");
+        assert Diagnostics.textures(true,true,true,false,null).equals("not checked yet");
+        TextureBackend.Scan scan=new TextureBackend.Scan();
+        assert Diagnostics.textures(true,true,true,false,scan).equals("original DXT");
+        scan.converted=TextureBackend.ETC2;scan.originalsRemoved=true;
+        assert Diagnostics.textures(true,true,true,false,scan).equals("converted to ETC2, originals removed");
+        scan.failure="unreadable";
+        assert Diagnostics.textures(true,true,true,false,scan).equals("check failed: unreadable");
+        System.out.println("PASS diagnostics: fields, API versions, missing metadata, input devices, clipboard success/unavailable/denied, texture line");
     }
 }''',
         }
-        sources = [root / "android/src/port/launcher/Diagnostics.java"]
+        sources = [root / "android/src/port/launcher/Diagnostics.java", root / "android/src/port/launcher/TextureBackend.java"]
         for name, text in stubs.items():
             path = work / name
             path.parent.mkdir(parents=True, exist_ok=True)

@@ -23,6 +23,20 @@ final class Diagnostics {
             + "\nInput devices:" + inputDevices();
     }
 
+    /** The texture line of the report, in English like the rest of it. The launcher's own status line says
+     *  "Checking…" whenever it has no result yet, which in a report is wrong when no check ever ran. */
+    static String textures(boolean used, boolean gpuKnown, boolean filesReady, boolean scanning, TextureBackend.Scan scan) {
+        if (!used) return "not used by this port";
+        if (!gpuKnown) return "not checked (GPU not checked yet)";
+        if (!filesReady) return "not checked (game files not ready)";
+        if (scanning) return "checking";
+        if (scan == null) return "not checked yet";
+        if (scan.failure != null) return "check failed: " + scan.failure;
+        if (scan.converted == 0) return "original DXT";
+        return "converted to " + (scan.converted == TextureBackend.ASTC ? "ASTC" : "ETC2")
+            + (scan.originalsRemoved ? ", originals removed" : "");
+    }
+
     /** Every physical input device with what it reports to be. A built-in device that claims a gamepad or
      *  joystick source makes a game think a controller is connected, so the report shows them all. */
     static String inputDevices() {
