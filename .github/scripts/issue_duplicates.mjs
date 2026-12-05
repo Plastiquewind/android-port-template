@@ -45,8 +45,14 @@ async function request(method, url, body) {
     },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
-  if (!response.ok) throw new Error(`${method} ${url}: ${response.status} ${await response.text()}`);
-  return response.status === 204 ? null : response.json();
+  const text = await response.text();
+  if (!response.ok) throw new Error(`${method} ${url}: ${response.status} ${text.slice(0, 300)}`);
+  if (response.status === 204) return null;
+  try {
+    return JSON.parse(text);
+  } catch {
+    throw new Error(`${method} ${url}: ${response.status} body is not JSON: ${text.slice(0, 300)}`);
+  }
 }
 
 const api = (method, path, body) =>
