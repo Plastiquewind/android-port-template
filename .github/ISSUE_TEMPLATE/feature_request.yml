@@ -11,6 +11,14 @@ body:
       options:
         - label: I searched the open and closed issues and this is not reported yet.
           required: true
+  - type: checkboxes
+    id: one_request
+    attributes:
+      label: One request per issue
+      description: Ask for one thing here. If you have several, open a separate issue for each.
+      options:
+        - label: This issue covers a single request.
+          required: true
   - type: textarea
     id: request
     attributes:

@@ -11,6 +11,14 @@ body:
       options:
         - label: I searched the open and closed issues and this is not reported yet.
           required: true
+  - type: checkboxes
+    id: one_problem
+    attributes:
+      label: One problem per issue
+      description: Report one problem here. If you have several, open a separate issue for each.
+      options:
+        - label: This issue covers a single problem.
+          required: true
   - type: textarea
     id: problem
     attributes:
