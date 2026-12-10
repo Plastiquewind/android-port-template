@@ -5,7 +5,7 @@ x86 code is lifted to C, compiled for ARM64 together with a Win32 / Direct3D 9 h
 into an APK. No x86 emulator runs on the phone. The player supplies their own copy of the game.
 
 This repository holds the game-specific skeleton. Everything shared lives in six repositories, held here under
-`ext/` as git subtrees:
+`ext/` as git submodules (clone with `--recursive`, or run `git submodule update --init` after cloning):
 
 | Folder | Repository | Role |
 | --- | --- | --- |
@@ -78,14 +78,18 @@ layer with hooks.
 
 ## Updating the shared repositories
 
+Each submodule is pinned to one commit of its repository; the pin moves only when this repository commits it.
+
 ```powershell
-git subtree pull --prefix ext/android-win32-d3d9-host https://github.com/Plastiquewind/android-win32-d3d9-host.git main --squash
-git subtree pull --prefix ext/android-port-native-libs https://github.com/Plastiquewind/android-port-native-libs.git main --squash
-git subtree pull --prefix ext/x86-recomp-lifter https://github.com/Plastiquewind/x86-recomp-lifter.git main --squash
-git subtree pull --prefix ext/android-port-launcher https://github.com/Plastiquewind/android-port-launcher.git main --squash
-git subtree pull --prefix ext/android-port-app https://github.com/Plastiquewind/android-port-app.git main --squash
-git subtree pull --prefix ext/android-port-build https://github.com/Plastiquewind/android-port-build.git main --squash
+git clone --recursive <url>                    # a fresh clone, with the shared repositories
+git submodule update --init                    # an existing clone, after a pull that moved or added a pin
+git submodule update --remote ext/<name>       # move one shared repository to its latest main
+git add ext/<name>; git commit -m "ext/<name>: <what the new pin brings>"
 ```
+
+A fix to shared code is made inside `ext/<name>`, which is a checkout of that repository: switch it to a branch
+(`git -C ext/<name> switch main`), commit there, push it to that repository, then commit the new pin here. Push the
+shared commit before the pin, or a clone of this repository cannot fetch what the pin names.
 
 ## License
 

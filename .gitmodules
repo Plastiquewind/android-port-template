@@ -1,0 +1,18 @@
+[submodule "ext/android-port-app"]
+	path = ext/android-port-app
+	url = https://github.com/Plastiquewind/android-port-app.git
+[submodule "ext/android-port-build"]
+	path = ext/android-port-build
+	url = https://github.com/Plastiquewind/android-port-build.git
+[submodule "ext/android-port-launcher"]
+	path = ext/android-port-launcher
+	url = https://github.com/Plastiquewind/android-port-launcher.git
+[submodule "ext/android-port-native-libs"]
+	path = ext/android-port-native-libs
+	url = https://github.com/Plastiquewind/android-port-native-libs.git
+[submodule "ext/android-win32-d3d9-host"]
+	path = ext/android-win32-d3d9-host
+	url = https://github.com/Plastiquewind/android-win32-d3d9-host.git
+[submodule "ext/x86-recomp-lifter"]
+	path = ext/x86-recomp-lifter
+	url = https://github.com/Plastiquewind/x86-recomp-lifter.git
