@@ -45,7 +45,8 @@ layer with hooks.
 1. **Create the repository** from this template ("Use this template" on GitHub) as a **private** one and clone it.
    Keep it private until the first playable Android version, and delete this README in it (it guides the template,
    not the port). The port's own README, the issue forms and the issue workflows come when it goes public (the
-   devkit's `go-public` skill).
+   devkit's `go-public` skill). The port's README says near its top that it is the original Android port of the
+   game and that its official builds are published only on its Releases page, so players can tell it from forks.
 2. **Name it.** Replace `com.example.port` (the manifest, the Java folder `android/app/src/com/example/port`,
    `port_game.h`'s `PORT_JAVA_PACKAGE` and `PORT_JNI`, `port.json`'s `activity`), the library and APK names
    (`build.json`, `PortConfig.LIBRARY`), the TODOs of `port_game.h`, `PortConfig.java` and `port.json`,
