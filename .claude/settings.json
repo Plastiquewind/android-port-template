@@ -1,0 +1,13 @@
+{
+  "extraKnownMarketplaces": {
+    "android-port-devkit": {
+      "source": {
+        "source": "github",
+        "repo": "Plastiquewind/android-port-devkit"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "android-port-devkit@android-port-devkit": true
+  }
+}

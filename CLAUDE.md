@@ -27,8 +27,9 @@ tests. `ext/` holds the shared repositories as git submodules (clone with `--rec
 | `ext/android-port-build` | Plastiquewind/android-port-build |
 
 The android-port-devkit plugin has procedures for this work (`new-port`, `analyze-and-lift`, `device-loop`,
-`triage-crash`, `relift-function`, `implement-win32-api`, `perf-profile`, `release`, `try-changes`). Install it with
-`/plugin marketplace add Plastiquewind/android-port-devkit` and
+`triage-crash`, `relift-function`, `implement-win32-api`, `perf-profile`, `release`, `try-changes`).
+`.claude/settings.json` enables it for this repository, so Claude Code offers to install it on the first session
+here; by hand it is `/plugin marketplace add Plastiquewind/android-port-devkit` and
 `/plugin install android-port-devkit@android-port-devkit`.
 
 At the start of port work, load the devkit's `orchestrate` skill and follow it: it says which model each phase
