@@ -11,6 +11,7 @@
     ],
     "allFilesAccess": true,
     "autoLaunch": false,
+    "adrenoOnly": true,
     "processes": {
       "launcher": ":launcher"
     },
