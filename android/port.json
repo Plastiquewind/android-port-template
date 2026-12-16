@@ -56,9 +56,9 @@
           "title": "Game data",
           "folder": "{storage}/game",
           "fixed": false,
-          "marker": "TODO/MyGame.exe",
+          "marker": "TODO/GameData/",
           "required": [
-            "TODO/MyGame.exe"
+            "TODO/GameData/"
           ],
           "mount": true
         }
