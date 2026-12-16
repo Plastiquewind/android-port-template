@@ -38,7 +38,7 @@
     "playGlow": "#8FB2D9",
     "playParticles": "#E4EEF8",
     "text": "#EDF1F5",
-    "playEffect": "pulse"
+    "playEffect": "none"
   },
   "distributions": [
     {
