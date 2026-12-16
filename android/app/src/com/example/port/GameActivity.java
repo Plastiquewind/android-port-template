@@ -87,12 +87,13 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         if (error != 0) { refuse("Could not start the game thread: " + error); return; }
         started = true;
         if (launch != null) launch.starting();
-        String counter = android.system.Os.getenv("PORT_OPTION_FPS_COUNTER");
-        if ("1".equals(counter) || "2".equals(counter)) {
-            SystemInfo system = "2".equals(counter) ? new SystemInfo(this, renderer, displayWidth, displayHeight, 60,
-                getDisplay() != null ? getDisplay().getRefreshRate() : 0) : null;
-            fpsOverlay = new FpsOverlay(this, FpsCounter.hudScale(getResources().getDisplayMetrics().density),
-                GameActivity::nativeFrameTimes, system);
+        int counter = FpsCounter.mode(android.system.Os.getenv("PORT_OPTION_FPS_COUNTER"), FpsCounter.OFF);
+        if (counter != FpsCounter.OFF) {
+            float scale = FpsCounter.hudScale(getResources().getDisplayMetrics().density);
+            if (counter == FpsCounter.FRAME_RATE) fpsOverlay = FpsOverlay.frameRateOnly(this, scale, GameActivity::nativeFrameTimes);
+            else fpsOverlay = new FpsOverlay(this, scale, GameActivity::nativeFrameTimes, counter == FpsCounter.SYSTEM
+                ? new SystemInfo(this, renderer, displayWidth, displayHeight, 60,
+                    getDisplay() != null ? getDisplay().getRefreshRate() : 0) : null);
             root.addView(fpsOverlay, 1, new FrameLayout.LayoutParams(-1, -1));
             fpsOverlay.start();
         }

@@ -135,6 +135,12 @@
           }
         },
         {
+          "value": "3",
+          "title": {
+            "en": "Frame rate only"
+          }
+        },
+        {
           "value": "1",
           "title": {
             "en": "Frame rate and frame times"
