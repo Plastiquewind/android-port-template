@@ -63,6 +63,10 @@ Package `<package>`; userdata in `/sdcard/Android/data/<package>/files/userdata`
 
 - **Names are the user's call.** Ask before naming a new repository, package, tag or release, and before creating or
   publishing anything on GitHub. Commit locally; push only when asked.
+- **New features are planned first.** Before building something new, or changing how something looks or behaves for
+  players, show a short plan and, for anything visible, a mockup, and wait for the user's approval of both: no branch
+  and no code before it, also when a ticket describes the feature. Bug fixes, routine work and changes the user has
+  already spelled out go ahead. The devkit's `plan-feature` skill has the procedure.
 - **Shared repositories stay game-neutral.** Code, comments, tests and docs under `ext/` must not name this game or
   any other port, except the existing credits in READMEs and `THIRD_PARTY_NOTICES.md`. Code about this game goes into
   `android/game`, `android/app`, `tools/` or `tests/` here.
