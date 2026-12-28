@@ -56,7 +56,6 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         status = new TextView(this);
         status.setTextColor(0xFFFFFFFF);
         status.setGravity(Gravity.CENTER);
-        status.setText("Loading…");
         root.addView(status, new FrameLayout.LayoutParams(-1, -1));
         setContentView(root);
         getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
@@ -68,10 +67,11 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         } catch (RuntimeException noLauncher) {
             android.util.Log.w(PortConfig.LOG_TAG, "launcher: " + noLauncher);
         }
+        status.setText(say("Loading…", "Загрузка…", "Wird geladen…", "Wczytywanie…"));
         try {
             PortCrypto.init(getExternalFilesDir(null));
         } catch (IOException error) {
-            refuse("Game storage: " + error.getMessage());
+            refuse(say("Game storage: ", "Хранилище игры: ", "Speicher des Spiels: ", "Pamięć gry: ") + error.getMessage());
             return;
         }
         SystemInfo.gpuStrings = GameActivity::nativeGpuStrings;
@@ -80,11 +80,18 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     private void startIfReady() {
         if (started || !surfaceReady || displayWidth == 0) return;
         File userdata = new File(getExternalFilesDir(null), "userdata");
-        if (!userdata.isDirectory() && !userdata.mkdirs()) { refuse("Cannot create " + userdata); return; }
+        if (!userdata.isDirectory() && !userdata.mkdirs()) {
+            refuse(say("Could not create ", "Не удалось создать ", "Konnte nicht angelegt werden: ", "Nie udało się utworzyć ") + userdata);
+            return;
+        }
         String renderer = launch != null && launch.renderer() != null ? launch.renderer() : "gles";
         int error = nativeConfigure(60, getIntent().getIntExtra("queryWaitUs", 0), getIntent().getIntExtra("precacheWaitUs", 50), false);
         if (error == 0) error = nativeStart(userdata.getAbsolutePath(), renderer, false, displayWidth, displayHeight, 0);
-        if (error != 0) { refuse("Could not start the game thread: " + error); return; }
+        if (error != 0) {
+            refuse(say("Could not start the game thread: ", "Не удалось запустить игровой поток: ",
+                "Der Spiel-Thread konnte nicht gestartet werden: ", "Nie udało się uruchomić wątku gry: ") + error);
+            return;
+        }
         started = true;
         if (launch != null) launch.starting();
         int counter = FpsCounter.mode(android.system.Os.getenv("PORT_OPTION_FPS_COUNTER"), FpsCounter.OFF);
@@ -110,13 +117,26 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
                 if (launch != null) launch.firstFrame(root);
             } else if (result != Integer.MIN_VALUE) {
                 if (launch != null) launch.exited(result);
-                status.setText("The game stopped: code " + result + ". Log: userdata/" + PortConfig.LOG_FILE);
+                status.setText(String.format(java.util.Locale.ROOT, say("The game stopped: code %d. Log: userdata/%s",
+                    "Игра остановилась: код %d. Журнал: userdata/%s", "Das Spiel wurde beendet: Code %d. Protokoll: userdata/%s",
+                    "Gra zatrzymała się: kod %d. Dziennik: userdata/%s"), result, PortConfig.LOG_FILE));
                 status.setVisibility(View.VISIBLE);
                 return;
             }
             handler.postDelayed(this, 500);
         }
     };
+
+    /** A message in the launcher's language (the device's without the launcher). */
+    private String say(String english, String russian, String german, String polish) {
+        String language = launch != null ? launch.language() : java.util.Locale.getDefault().getLanguage();
+        switch (language) {
+            case "ru": case "uk": case "be": return russian;
+            case "de": return german;
+            case "pl": return polish;
+            default: return english;
+        }
+    }
 
     private void refuse(String message) {
         if (launch != null) launch.failed(message);
